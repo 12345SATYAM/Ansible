@@ -1,5 +1,5 @@
 ---
-data_sync_repo_url: "https://github.com/12345SATYAM/ansible/data-sync.git"
+data_sync_repo_url: "https://github.com/12345SATYAM/Ansible.git"
 data_sync_repo_version: "main"
 data_sync_app_dir: "/srv/data-sync"
 data_sync_venv_dir: "/srv/data-sync/venv"
