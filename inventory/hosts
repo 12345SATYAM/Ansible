@@ -1,0 +1,5 @@
+[service]
+localhost ansible_connection=local
+
+[service:vars]
+be_role=service

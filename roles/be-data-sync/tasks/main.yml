@@ -1,0 +1,117 @@
+- name: Ensure target host is a service host
+  ansible.builtin.assert:
+    that:
+      - be_role | default('') == 'service'
+    fail_msg: "be-data-sync can only run on hosts where be_role == 'service'."
+    quiet: true
+  tags:
+    - install
+    - deploy
+
+- name: Install Python 3.9 and pip
+  ansible.builtin.yum:
+    name:
+      - "{{ data_sync_python_package }}"
+      - "{{ data_sync_pip_package }}"
+      - git
+    state: present
+  become: true
+  tags:
+    - install
+
+- name: Create data-sync group
+  ansible.builtin.group:
+    name: "{{ data_sync_service_group }}"
+    state: present
+  become: true
+  tags:
+    - install
+
+- name: Create data-sync user
+  ansible.builtin.user:
+    name: "{{ data_sync_service_user }}"
+    group: "{{ data_sync_service_group }}"
+    system: true
+    create_home: false
+    state: present
+  become: true
+  tags:
+    - install
+
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ data_sync_app_dir }}"
+    state: directory
+    owner: "{{ data_sync_service_user }}"
+    group: "{{ data_sync_service_group }}"
+    mode: "0755"
+  become: true
+  tags:
+    - install
+
+- name: Clone or update data-sync repository
+  ansible.builtin.git:
+    repo: "{{ data_sync_repo_url }}"
+    dest: "{{ data_sync_app_dir }}"
+    version: "{{ data_sync_repo_version }}"
+    update: true
+    force: false
+  become: true
+  notify:
+    - Restart data-sync
+  tags:
+    - install
+    - deploy
+
+- name: Create Python virtualenv
+  ansible.builtin.command:
+    cmd: "python3.9 -m venv {{ data_sync_venv_dir }}"
+    creates: "{{ data_sync_venv_dir }}/bin/activate"
+  become: true
+  tags:
+    - install
+
+- name: Install Python dependencies
+  ansible.builtin.pip:
+    requirements: "{{ data_sync_app_dir }}/{{ data_sync_requirements_file }}"
+    virtualenv: "{{ data_sync_venv_dir }}"
+    virtualenv_command: "python3.9 -m venv"
+  become: true
+  notify:
+    - Restart data-sync
+  tags:
+    - install
+    - deploy
+
+- name: Set ownership of application directory
+  ansible.builtin.file:
+    path: "{{ data_sync_app_dir }}"
+    owner: "{{ data_sync_service_user }}"
+    group: "{{ data_sync_service_group }}"
+    recurse: true
+  become: true
+  tags:
+    - install
+    - deploy
+
+- name: Deploy systemd unit
+  ansible.builtin.template:
+    src: data-sync.service.j2
+    dest: "{{ data_sync_systemd_unit }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify:
+    - Restart data-sync
+  tags:
+    - deploy
+
+- name: Ensure data-sync service is enabled and running
+  ansible.builtin.systemd:
+    name: "{{ data_sync_service_name }}"
+    enabled: true
+    state: started
+  become: true
+  tags:
+    - deploy

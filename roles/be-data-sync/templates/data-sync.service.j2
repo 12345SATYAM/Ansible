@@ -1,0 +1,27 @@
+[Unit]
+Description=BrightEdge Data Sync Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+User={{ data_sync_service_user }}
+Group={{ data_sync_service_group }}
+
+WorkingDirectory={{ data_sync_app_dir }}
+
+Environment="APP_ENV={{ data_sync_app_env }}"
+Environment="REDIS_HOST={{ data_sync_redis_host }}"
+Environment="LOG_LEVEL={{ data_sync_log_level }}"
+
+ExecStart={{ data_sync_start_command }}
+
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

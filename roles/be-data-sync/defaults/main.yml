@@ -1,0 +1,21 @@
+---
+data_sync_repo_url: "https://github.com/12345SATYAM/ansible/data-sync.git"
+data_sync_repo_version: "main"
+data_sync_app_dir: "/srv/data-sync"
+data_sync_venv_dir: "/srv/data-sync/venv"
+
+data_sync_app_env: "staging"
+data_sync_redis_host: "redis-master.data-sync.svc.cluster.local"
+data_sync_log_level: "INFO"
+
+data_sync_service_name: "be-data-sync"
+data_sync_service_user: "data-sync"
+data_sync_service_group: "data-sync"
+
+data_sync_python_package: "python39"
+data_sync_pip_package: "python39-pip"
+
+data_sync_requirements_file: "requirements.txt"
+data_sync_start_command: "/srv/data-sync/venv/bin/python /srv/data-sync/app.py"
+
+data_sync_systemd_unit: "/etc/systemd/system/be-data-sync.service"
