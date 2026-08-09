@@ -28,6 +28,8 @@
 #         value:
 #           SECRET_CHECKSUM: "REPLACE_WITH_SECRET_CHECKSUM"
 
+#above is the main kustomization.yaml code but I am using base.yaml which contains Helm-rendered base + Kustomize production overlay
+
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

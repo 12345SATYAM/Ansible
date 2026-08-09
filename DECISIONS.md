@@ -60,6 +60,8 @@ b. KEDA Fast Polling (5s) | Cuts metric evaluation lag | Increased API server/Pr
 
 ## 2. Workload isolation
 
+To eliminate CPU starvation and unpredictable latency caused by co-located ClickHouse analytics pods, I will enforce physical and logical separation using Kubernetes scheduling primitives.
+
 GKE Cluster
 |
 +-- General Node Pool
@@ -92,7 +94,8 @@ c. Node Affinity: Direct data-sync pods specifically to their dedicated node poo
             - key: workload
             operator: In
             values:
-            - data-sync        
+            - data-sync     
+
 d. Priority Classes & Resource Quotas
 PriorityClass: Assign data-sync a high-priority PriorityClass (e.g., value: 1000000) so it preempts lower-priority tasks if emergency capacity is restricted.
 
