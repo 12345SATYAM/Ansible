@@ -12,7 +12,7 @@ The solution covers:
 
 The implementation focuses on production readiness, reliability, observability,
 security, scalability, maintainability, and operational simplicity.
-
+```text
 .
 ├── README.md
 ├── DESIGN.md
@@ -59,10 +59,10 @@ security, scalability, maintainability, and operational simplicity.
 │
 └── group_vars/
     └── service.yml
-
+```
 
 Task 1: Helm and Kubernetes Deployment
-
+```text
 Kubernetes Resources
 
 The Helm chart creates:
@@ -164,10 +164,10 @@ helm template data-sync helm/charts/data-sync \
 #final production manifest should include all seven required Kubernetes resources plus the checksum annotation and topology spread constraint
 cd standard/datasync/production
 kubectl kustomize . > rendered-kustomize.yaml  
-
+```
 
 Task 2: Ansible Role
-
+```text
 The role is: roles/be-data-sync/
 Environment-specific variables are stored in: group_vars/service.yml
 
@@ -241,14 +241,15 @@ List all tasks:
 ANSIBLE_ROLES_PATH="$PWD/roles" \
 ansible-playbook playbooks/playbook-data-sync.yml \
 --list-tasks
-
+```
 
 Task 3 — Production Design
-
-The production architecture and design decisions are documented separately in: DESIGN.md
+```text
+The production architecture and design decisions are documented separately in: ARCHITECTURE.md and DESIGN.md
 
 The design covers:
 Scaling the service from approximately 2,000 requests/sec bursts while reducing
 scale-out latency to less than 20 seconds.
 Workload isolation from ClickHouse and other noisy neighbours on GKE.
 Zero-downtime Redis password rotation.
+```
