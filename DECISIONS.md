@@ -48,20 +48,22 @@ Replaces default CPU-based HPA with proactive event-driven autoscaling using cus
 via Prometheus metrics `http_requests_in_flight` or ingress `requests_per_second`.
 Configure KEDA polling interval to `5s` (`pollingInterval: 5`).
 b. Utilize GKE Image Streaming or DaemonSet-based image pre-pulling to reduce image pull time to < 2s.
-c. Optimized Readiness Probes: Set initial delay to `2s`, period to `2s`, and failure threshold to `2` to register new pods within 5–6 seconds of startup.
+c. Optimize Readiness Probes: Set initial delay to `2s`, period to `2s`, and failure threshold to `2` to register new pods within 5–6 seconds of startup.
 d. KEDA Cron Scaler: Pre-scale the deployment baseline prior to known daily peak traffic hours.
 e. Tune HPA to evaluate more frequently and use aggressive scale-up behavior while
 keeping scale-down conservative.
 
-Trade Off:
+Trade-off:
 a. Over-provisioning (Pause Pods) --> ~10–15% baseline compute cost overhead.
 b. KEDA Fast Polling (5s) | Cuts metric evaluation lag | Increased API server/Prometheus scrape load.
+```
 
 
 ## 2. Workload isolation
 
 To eliminate CPU starvation and unpredictable latency caused by co-located ClickHouse analytics pods, I will enforce physical and logical separation using Kubernetes scheduling primitives.
 
+```text
 GKE Cluster
 |
 +-- General Node Pool
@@ -100,12 +102,12 @@ d. Priority Classes & Resource Quotas
 PriorityClass: Assign data-sync a high-priority PriorityClass (e.g., value: 1000000) so it preempts lower-priority tasks if emergency capacity is restricted.
 
 Guaranteed QoS Class: Set requests equal to limits for CPU and Memory on data-sync containers. This prevents CPU throttling and ensures the Linux kernel places pods in the non-compressible cgroups tier.            
-
+```
 
 ## 3. Zero-Downtime Redis Secret Rotation
 
-I would avoid manually updating the Secret and restarting all pods simultaneously. I will implement a Dual-Authentication Transition Pattern. Ideally, Redis authentication would temporarily support both
-old and new credentials during the rotation window.
+I would avoid manually updating the Secret and restarting all pods simultaneously. I will implement a Dual-Authentication Transition Pattern. Ideally, Redis authentication would temporarily support both old and new credentials during the rotation window.
+```text
 [ Phase 1: Dual-Auth Enabled ] ──► [ Phase 2: Rolling Deployment ] ──► [ Phase 3: Final Clean-up ]
  (Redis accepts Pass A & B)          (Pods update to Pass B)           (Revoke Pass A in Redis)
 
@@ -142,3 +144,4 @@ Existing pods continue serving traffic during the rollout.
 Redis authentication failures remain within the expected baseline.
 All replicas eventually run with the new credential.
 Application health and latency remain within SLO.
+```
